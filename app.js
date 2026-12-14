@@ -109,7 +109,7 @@ function postings() {
 
   db.sales.forEach(s => {
     const c = saleCalc(s);
-    const details = `${s.vehicle} / ${s.ton} Ton / Mine ${s.mine}`;
+    const details = s.vehicle;
 
     rows.push({
       date:s.date, id:s.id, account:s.customer,
