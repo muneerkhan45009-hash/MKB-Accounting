@@ -676,3 +676,88 @@ tfoot td, .total-row td {
     font-weight: bold;
   }
 }
+
+/* Improved Font and Report Size */
+
+body {
+    font-size: 16px;
+}
+
+input, select, textarea, button {
+    font-size: 16px !important;
+}
+
+table th, table td {
+    font-size: 14px;
+    padding: 10px 8px;
+}
+
+@media screen and (max-width: 768px) {
+    body {
+        font-size: 16px !important;
+    }
+
+    h1, h2, h3 {
+        font-size: 20px !important;
+    }
+
+    input, select, textarea, button {
+        min-height: 44px;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    table th, table td {
+        font-size: 15px !important;
+        padding: 12px 10px;
+    }
+}
+
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 8mm;
+    }
+
+    body {
+        font-size: 12pt !important;
+    }
+
+    table {
+        display: table !important;
+        width: 100% !important;
+        border-collapse: collapse;
+        white-space: normal !important;
+    }
+
+    table th, table td {
+        font-size: 11pt !important;
+        padding: 7px 4px !important;
+        line-height: 1.4 !important;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+
+    tr {
+        break-inside: avoid;
+    }
+
+    h1 {
+        font-size: 22pt !important;
+    }
+
+    h2 {
+        font-size: 18pt !important;
+    }
+
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
