@@ -925,3 +925,146 @@ $("restore-file").onchange=async e=>{
 
 refreshDashboard();
 openPage("home");
+/* UPDATED PDF AND MOBILE FORMATTING */
+
+const improvedStyle = document.createElement("style");
+
+improvedStyle.textContent = `
+@media screen {
+    body {
+        font-size: 16px !important;
+    }
+
+    input, select, textarea, button {
+        font-size: 16px !important;
+    }
+
+    #report-result th,
+    #report-result td {
+        font-size: 16px !important;
+        padding: 12px 10px !important;
+    }
+
+    .table-wrap {
+        overflow-x: auto;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    label {
+        font-size: 16px !important;
+    }
+
+    input, select, button {
+        min-height: 44px;
+    }
+
+    table th, table td {
+        font-size: 15px !important;
+    }
+
+    #report-result table {
+        min-width: 650px;
+    }
+}
+`;
+
+document.head.appendChild(improvedStyle);
+
+printReport = function(kind) {
+    if (!generateReport(kind)) return;
+
+    let style = document.getElementById("dynamic-print");
+
+    if (!style) {
+        style = document.createElement("style");
+        style.id = "dynamic-print";
+        document.head.appendChild(style);
+    }
+
+    const sale = kind === "sale-report";
+
+    style.textContent = `
+        @page {
+            size: A4 ${sale ? "landscape" : "portrait"};
+            margin: 8mm;
+        }
+
+        @media print {
+            #print-area {
+                width: 100% !important;
+                font-size: 12pt !important;
+            }
+
+            #print-area .table-wrap {
+                overflow: visible !important;
+                width: 100% !important;
+            }
+
+            #print-area table {
+                display: table !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                border-collapse: collapse !important;
+                table-layout: auto !important;
+            }
+
+            #print-area table th,
+            #print-area table td {
+                font-size: ${sale ? "11pt" : "12pt"} !important;
+                padding: 8px 4px !important;
+                line-height: 1.4 !important;
+                white-space: normal !important;
+                border: 1px solid #8795a1 !important;
+            }
+
+            #print-area th {
+                background: #173c50 !important;
+                color: white !important;
+                font-weight: bold !important;
+            }
+
+            #print-area td {
+                text-align: right;
+            }
+
+            #print-area td:first-child,
+            #print-area td:nth-child(2) {
+                text-align: left;
+            }
+
+            #print-area tfoot td {
+                background: #e2e8f0 !important;
+                font-weight: bold !important;
+            }
+
+            #print-area h1 {
+                font-size: 22pt !important;
+            }
+
+            #print-area h2 {
+                font-size: 18pt !important;
+            }
+
+            #print-area p {
+                font-size: 12pt !important;
+            }
+
+            #print-area thead {
+                display: table-header-group;
+            }
+
+            #print-area tr {
+                break-inside: avoid;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    `;
+
+    window.print();
+};
+
