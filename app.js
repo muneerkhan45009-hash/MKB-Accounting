@@ -1066,3 +1066,235 @@ printReport = function(kind) {
     window.print();
 };
 
+/* MKB MOBILE DESIGN UPDATE */
+
+const mkbMobileStyle = document.createElement("style");
+
+mkbMobileStyle.textContent = `
+@media screen and (max-width: 768px) {
+
+#cash-form, #sale-form {
+  width: 100% !important;
+  font-family: Arial, sans-serif;
+}
+
+#cash-form .form-grid,
+#sale-form .form-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  gap: 10px !important;
+}
+
+#cash-form input,
+#cash-form select,
+#sale-form input,
+#sale-form select {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 7px !important;
+  background: white;
+  font-size: 16px !important;
+  min-height: 42px !important;
+  padding: 8px !important;
+}
+
+#cash-form .table-wrap {
+  width: 100% !important;
+  overflow-x: auto !important;
+  min-height: 300px;
+  background: white;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+}
+
+#cash-form table {
+  display: table !important;
+  width: 100% !important;
+  min-width: 510px !important;
+  border-collapse: collapse !important;
+}
+
+#cash-form thead {
+  display: table-header-group !important;
+}
+
+#cash-form tbody {
+  display: table-row-group !important;
+}
+
+#cash-form tr {
+  display: table-row !important;
+}
+
+#cash-form th,
+#cash-form td {
+  display: table-cell !important;
+  border: 1px solid #cbd5e1 !important;
+  padding: 3px !important;
+  font-size: 13px !important;
+}
+
+#cash-form td::before,
+#cash-form td::after {
+  display: none !important;
+  content: none !important;
+}
+
+#cash-form th {
+  background: #173c50 !important;
+  color: white !important;
+  padding: 10px 4px !important;
+  white-space: nowrap;
+}
+
+#cash-rows .caccount {
+  min-width: 140px !important;
+}
+
+#cash-rows .cdetails {
+  min-width: 110px !important;
+}
+
+#cash-rows .cout,
+#cash-rows .cin {
+  min-width: 90px !important;
+  text-align: right;
+}
+
+#cash-rows .cout {
+  color: #b91c1c !important;
+  background: #fff1f2 !important;
+}
+
+#cash-rows .cin {
+  color: #15803d !important;
+  background: #ecfdf5 !important;
+}
+
+#cash-form .actions,
+#sale-form .actions {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  gap: 8px !important;
+}
+
+#cash-form .btn,
+#sale-form .btn {
+  min-height: 45px !important;
+  border-radius: 7px !important;
+  font-weight: bold !important;
+}
+
+#cash-form .btn-save,
+#sale-form .btn-save {
+  background: #15803d !important;
+  color: white !important;
+}
+
+#c-prev, #c-close {
+  font-size: 20px !important;
+  font-weight: bold !important;
+  background: #e2e8f0 !important;
+}
+
+#sale-calculation table {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+#sale-calculation th {
+  background: #173c50 !important;
+  color: white !important;
+}
+
+#sale-calculation td {
+  padding: 12px 8px !important;
+  font-size: 16px !important;
+}
+
+#sale-calculation tfoot td {
+  background: #dcfce7 !important;
+  color: #15803d !important;
+  font-size: 21px !important;
+  font-weight: bold !important;
+}
+
+.mkb-mobile-totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.mkb-total-box {
+  padding: 12px;
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.mkb-total-box strong {
+  display: block;
+  font-size: 22px;
+  margin-top: 5px;
+}
+
+}
+`;
+
+document.head.appendChild(mkbMobileStyle);
+
+const mkbOriginalCashForm = cashForm;
+
+cashForm = function(id = "") {
+
+  mkbOriginalCashForm(id);
+
+  if (!window.matchMedia("(max-width: 768px)").matches)
+    return;
+
+  const form = document.getElementById("cash-form");
+  if (!form) return;
+
+  const totals = document.createElement("div");
+  totals.className = "mkb-mobile-totals";
+
+  totals.innerHTML = `
+    <div class="mkb-total-box">
+      Total Banam
+      <strong id="mkb-out" style="color:#dc2626">0</strong>
+    </div>
+    <div class="mkb-total-box">
+      Total Jama
+      <strong id="mkb-in" style="color:#15803d">0</strong>
+    </div>
+  `;
+
+  form.querySelector(".actions").before(totals);
+
+  function updateMobileTotals() {
+
+    let out = 0;
+    let incoming = 0;
+
+    form.querySelectorAll(".cout").forEach(el => {
+      out += Number(el.value) || 0;
+    });
+
+    form.querySelectorAll(".cin").forEach(el => {
+      incoming += Number(el.value) || 0;
+    });
+
+    document.getElementById("mkb-out").textContent =
+      Math.trunc(out).toLocaleString("en-PK");
+
+    document.getElementById("mkb-in").textContent =
+      Math.trunc(incoming).toLocaleString("en-PK");
+  }
+
+  form.addEventListener("input", updateMobileTotals);
+  updateMobileTotals();
+};
+
