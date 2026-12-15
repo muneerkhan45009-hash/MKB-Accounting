@@ -1799,7 +1799,24 @@ cashForm = function(id = "") {
       BASE + "firebase-firestore.js"
     );
 
-    const app = getApp();
+    
+let app = null;
+
+for (let attempt = 0; attempt < 60; attempt++) {
+  try {
+    app = getApp();
+    break;
+  } catch (error) {
+    await new Promise(resolve =>
+      setTimeout(resolve, 500)
+    );
+  }
+}
+
+if (!app) {
+  throw new Error("Firebase initialization timeout");
+}
+
     const auth = getAuth(app);
     const firestore = api.getFirestore(app);
 
