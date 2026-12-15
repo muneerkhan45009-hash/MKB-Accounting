@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "mkb-accounting-v2-cache-1";
+const CACHE_NAME = "mkb-accounting-v2-cache-2";
 
 const APP_FILES = [
   "./",
