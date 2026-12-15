@@ -252,7 +252,7 @@ function accountForm(id="") {
     <form id="account-form">
     <div class="form-grid">
       ${field("Account Name",input("a-name","text",a?.name||"","required"))}
-      ${field("Account Type",`<select id="a-type" ${a?"disabled":""}>
+      ${field("Account Type",`<select id="a-type">
         ${types.map(t=>`<option ${a?.type===t?"selected":""}>${t}</option>`).join("")}
       </select>`)}
       ${field("Opening Balance",input("a-opening","number",Math.abs(a?.opening||0),"min='0' step='0.01'"))}
@@ -276,7 +276,7 @@ function accountForm(id="") {
 
     const item={
       id:id||uid(),name,
-      type:a?.type||$("a-type").value,
+     type:$("a-type").value,
       opening:num($("a-opening").value)*num($("a-side").value)
     };
 
