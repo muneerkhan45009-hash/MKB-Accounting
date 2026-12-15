@@ -1339,3 +1339,48 @@ table th, table td {
   }
 
 }
+
+/* MKB FORCE REPORT CENTER */
+
+@media screen and (min-width: 769px) {
+
+  #page-content:has(#report-result) {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  #page-content:has(#report-result) > .panel {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  body #page-content #report-result {
+    display: block !important;
+    position: relative !important;
+    float: none !important;
+    left: auto !important;
+    right: auto !important;
+    transform: none !important;
+    align-self: center !important;
+    margin: 10px auto !important;
+    width: 794px !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  body #page-content #report-result:has(
+    table th:nth-child(12)
+  ) {
+    width: 1123px !important;
+  }
+
+  #report-result .table-wrap,
+  #report-result table {
+    width: 100% !important;
+    margin: 0 auto !important;
+  }
+
+}
