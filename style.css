@@ -761,3 +761,242 @@ table th, table td {
         print-color-adjust: exact;
     }
 }
+
+/* MKB MOBILE APP DESIGN */
+
+@media screen and (max-width: 768px) {
+
+    html, body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+        font-size: 16px !important;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    #work-page,
+    #page-content,
+    #home {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        padding: 10px !important;
+    }
+
+    #work-page {
+        padding-bottom: 100px !important;
+    }
+
+    .panel {
+        width: 100% !important;
+        min-width: 0 !important;
+        padding: 14px !important;
+        border-radius: 14px !important;
+        background: #ffffff;
+        box-shadow: 0 3px 12px #00000012;
+        margin-bottom: 15px;
+    }
+
+    .form-grid,
+    .filters {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 15px !important;
+    }
+
+    label {
+        display: block;
+        font-size: 15px !important;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    input,
+    select,
+    textarea {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        min-height: 48px !important;
+        font-size: 16px !important;
+        padding: 12px !important;
+        border-radius: 9px !important;
+        border: 1px solid #cbd5e1;
+    }
+
+    .actions {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px !important;
+    }
+
+    .btn {
+        width: 100%;
+        min-height: 48px !important;
+        font-size: 15px !important;
+        border-radius: 10px !important;
+        white-space: normal !important;
+        padding: 12px 8px !important;
+    }
+
+    /* CASH BOOK MOBILE CARDS */
+
+    #cash-form .table-wrap {
+        overflow: visible !important;
+        width: 100% !important;
+    }
+
+    #cash-form table,
+    #cash-form tbody {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    #cash-form thead {
+        display: none !important;
+    }
+
+    #cash-rows {
+        counter-reset: entry;
+    }
+
+    #cash-rows tr {
+        counter-increment: entry;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        padding: 15px !important;
+        margin-bottom: 15px;
+        border: 1px solid #cbd5e1;
+        border-radius: 14px;
+        background: #f8fafc;
+    }
+
+    #cash-rows tr::before {
+        content: "Entry No. " counter(entry);
+        grid-column: 1 / -1;
+        font-weight: bold;
+        font-size: 17px;
+        color: #173c50;
+    }
+
+    #cash-rows td {
+        display: block !important;
+        width: auto !important;
+        min-width: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        white-space: normal !important;
+    }
+
+    #cash-rows td:nth-child(1),
+    #cash-rows td:nth-child(2),
+    #cash-rows td:nth-child(5) {
+        grid-column: 1 / -1;
+    }
+
+    #cash-rows td::before {
+        display: block;
+        font-size: 14px;
+        font-weight: bold;
+        margin-bottom: 6px;
+    }
+
+    #cash-rows td:nth-child(1)::before {
+        content: "Account Name";
+    }
+
+    #cash-rows td:nth-child(2)::before {
+        content: "Details";
+    }
+
+    #cash-rows td:nth-child(3)::before {
+        content: "Banam (Out)";
+        color: #dc2626;
+    }
+
+    #cash-rows td:nth-child(4)::before {
+        content: "Jama (In)";
+        color: #15803d;
+    }
+
+    #cash-rows .cout {
+        color: #dc2626;
+    }
+
+    #cash-rows .cin {
+        color: #15803d;
+    }
+
+    #cash-rows .btn-delete {
+        width: 48px !important;
+        float: right;
+    }
+
+    /* MOBILE REPORTS */
+
+    #report-result {
+        width: 100% !important;
+        min-width: 0 !important;
+        overflow: hidden;
+    }
+
+    #report-result .table-wrap {
+        width: 100% !important;
+        overflow-x: auto !important;
+    }
+
+    #report-result table {
+        display: table !important;
+        min-width: 650px !important;
+    }
+
+    #report-result th,
+    #report-result td {
+        font-size: 15px !important;
+        padding: 12px !important;
+    }
+
+    .report-header h1 {
+        font-size: 19px !important;
+    }
+
+    .report-header h2 {
+        font-size: 18px !important;
+    }
+
+    .report-header img {
+        width: 85px !important;
+        height: auto !important;
+    }
+
+    /* BOTTOM NAVIGATION */
+
+    .mobile-nav {
+        position: fixed !important;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 999;
+        background: #103447 !important;
+        padding: 8px 4px;
+        padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .mobile-nav button {
+        font-size: 13px !important;
+        min-height: 58px !important;
+        color: white;
+        border-radius: 8px;
+    }
+
+    .mobile-nav button.active {
+        background: #b8860b !important;
+    }
+}
