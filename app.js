@@ -1298,3 +1298,185 @@ cashForm = function(id = "") {
   updateMobileTotals();
 };
 
+
+/* MKB FIREBASE CONNECTION */
+
+(async function () {
+
+  const cloudButton = document.createElement("button");
+
+  cloudButton.textContent = "Cloud Login";
+
+  cloudButton.style.cssText = `
+    position:fixed;
+    top:8px;
+    right:8px;
+    z-index:9999;
+    background:#173c50;
+    color:white;
+    border:0;
+    border-radius:7px;
+    padding:10px 15px;
+    font-weight:bold;
+    cursor:pointer;
+  `;
+
+  document.body.appendChild(cloudButton);
+
+  try {
+
+    const base = "https://www.gstatic.com/firebasejs/13.5.1/";
+
+    const { initializeApp } =
+      await import(base + "firebase-app.js");
+
+    const {
+      getAuth,
+      signInWithEmailAndPassword,
+      onAuthStateChanged
+    } = await import(base + "firebase-auth.js");
+
+    const {
+      getFirestore,
+      doc,
+      getDocFromServer
+    } = await import(base + "firebase-firestore.js");
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCq75OxUNwUhwR5v4FO3sG9hgANcln2LAw",
+      authDomain: "mkb-accounting.firebaseapp.com",
+      projectId: "mkb-accounting",
+      storageBucket: "mkb-accounting.firebasestorage.app",
+      messagingSenderId: "812989024424",
+      appId: "1:812989024424:web:7b85e2ded05a97700dda9d"
+    };
+
+    const firebaseApp = initializeApp(firebaseConfig);
+    const auth = getAuth(firebaseApp);
+    const cloudDB = getFirestore(firebaseApp);
+
+    const cloudRef = doc(
+      cloudDB,
+      "accounting",
+      "connection"
+    );
+
+    cloudButton.onclick = function () {
+
+      const dialog = document.createElement("dialog");
+
+      dialog.style.cssText = `
+        width:90%;
+        max-width:360px;
+        border:1px solid #cbd5e1;
+        border-radius:12px;
+        padding:24px;
+      `;
+
+      dialog.innerHTML = `
+        <form>
+          <h2 style="color:#173c50">
+            MKB Accounting Login
+          </h2>
+
+          <label>Email</label>
+          <input type="email" required
+            autocomplete="username"
+            style="width:100%;margin:10px 0">
+
+          <label>Password</label>
+          <input type="password" required
+            autocomplete="current-password"
+            style="width:100%;margin:10px 0">
+
+          <button class="btn btn-save">
+            Login
+          </button>
+
+          <button type="button" class="btn">
+            Cancel
+          </button>
+
+          <p id="cloud-login-message"></p>
+        </form>
+      `;
+
+      document.body.appendChild(dialog);
+      dialog.showModal();
+
+      const form = dialog.querySelector("form");
+
+      form.querySelector('[type="button"]').onclick =
+        () => dialog.close();
+
+      dialog.onclose = () => dialog.remove();
+
+      form.onsubmit = async function (e) {
+
+        e.preventDefault();
+
+        const email = form.querySelector(
+          '[type="email"]'
+        ).value;
+
+        const password = form.querySelector(
+          '[type="password"]'
+        ).value;
+
+        const message = dialog.querySelector("p");
+
+        message.textContent = "Connecting...";
+
+        try {
+
+          await signInWithEmailAndPassword(
+            auth, email, password
+          );
+
+          dialog.close();
+
+        } catch (error) {
+
+          message.textContent = error.code;
+
+        }
+
+      };
+
+    };
+
+    onAuthStateChanged(auth, async user => {
+
+      if (!user) {
+
+        cloudButton.textContent = "Cloud Login";
+        return;
+
+      }
+
+      try {
+
+        await getDocFromServer(cloudRef);
+
+        cloudButton.textContent = "Cloud Connected";
+        cloudButton.style.background = "#15803d";
+
+      } catch (error) {
+
+        cloudButton.textContent = "Cloud Error";
+        cloudButton.style.background = "#dc2626";
+
+        console.error(error);
+
+      }
+
+    });
+
+  } catch (error) {
+
+    cloudButton.textContent = "Cloud Offline";
+    console.error(error);
+
+  }
+
+})();
