@@ -7,9 +7,7 @@ const uid = () => crypto.randomUUID();
 const today = () => new Date().toLocaleDateString("en-CA");
 const num = v => Number(v) || 0;
 const round = v => Math.round(v * 100) / 100;
-const money = v => num(v).toLocaleString("en-PK", {
-  maximumFractionDigits: 2
-});
+const money = v => Math.trunc(num(v)).toLocaleString("en-PK");
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]
 );
