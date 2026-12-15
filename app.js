@@ -1480,3 +1480,469 @@ cashForm = function(id = "") {
   }
 
 })();
+
+/* MKB AUTOMATIC CLOUD SYNC */
+
+(async function () {
+
+  const BASE =
+    "https://www.gstatic.com/firebasejs/13.5.1/";
+
+  const SYNC_KEY = "MKB_SYNC_STATE_V1";
+
+  let ready = false;
+  let busy = false;
+  let cloudUser = null;
+  let cloudRef = null;
+  let api = null;
+
+  const originalSave = saveData;
+
+  const clone = value =>
+    JSON.parse(JSON.stringify(value));
+
+  let state = JSON.parse(
+    localStorage.getItem(SYNC_KEY) || "null"
+  );
+
+  const status = document.createElement("button");
+
+  status.textContent = "Sync Loading";
+
+  status.style.cssText = `
+    position:fixed;
+    bottom:35px;
+    right:12px;
+    z-index:9999;
+    border:0;
+    border-radius:6px;
+    padding:8px 12px;
+    color:white;
+    background:#64748b;
+    font-size:13px;
+    cursor:pointer;
+  `;
+
+  document.body.appendChild(status);
+
+  function show(text, color) {
+    status.textContent = text;
+    status.style.background = color;
+  }
+
+  function persist() {
+    localStorage.setItem(
+      SYNC_KEY,
+      JSON.stringify(state)
+    );
+  }
+
+  function records(data) {
+
+    const result = {};
+
+    for (const kind of [
+      "accounts", "sales", "cash"
+    ]) {
+
+      for (const item of data[kind]) {
+        result[kind + "_" + item.id] = {
+          kind,
+          item
+        };
+      }
+
+    }
+
+    result.settings_rates = {
+      kind: "rates",
+      item: data.rates
+    };
+
+    result.settings_history = {
+      kind: "history",
+      item: data.history
+    };
+
+    return result;
+
+  }
+
+  function equal(a, b) {
+    return JSON.stringify(a ?? null) ===
+           JSON.stringify(b ?? null);
+  }
+
+  function applyRecords(items) {
+
+    const next = initialData();
+
+    next.accounts = [];
+    next.sales = [];
+    next.cash = [];
+
+    for (const value of Object.values(items)) {
+
+      if (!value || value.deleted) continue;
+
+      const record = value.record;
+
+      if (!record) continue;
+
+      if (record.kind === "rates") {
+        next.rates = record.item;
+      } else if (record.kind === "history") {
+        next.history = record.item;
+      } else {
+        next[record.kind].push(record.item);
+      }
+
+    }
+
+    return next;
+
+  }
+
+  function renderLocal() {
+
+    const items = clone(state.remote);
+
+    for (const [id, change] of
+         Object.entries(state.pending)) {
+
+      items[id] = change.next;
+
+    }
+
+    db = applyRecords(items);
+
+    localStorage.setItem(
+      KEY, JSON.stringify(db)
+    );
+
+    refreshDashboard();
+
+  }
+
+  saveData = function () {
+
+    originalSave();
+
+    if (!ready || !state) return;
+
+    const before = state.local;
+    const after = records(db);
+
+    const ids = new Set([
+      ...Object.keys(before),
+      ...Object.keys(after)
+    ]);
+
+    for (const id of ids) {
+
+      if (equal(before[id], after[id])) continue;
+
+      const previous = state.pending[id];
+
+      state.pending[id] = {
+        base: previous
+          ? previous.base
+          : state.remote[id] || null,
+
+        next: after[id]
+          ? {record: clone(after[id])}
+          : {deleted: true}
+      };
+
+    }
+
+    state.local = clone(after);
+    persist();
+
+    show("● Pending", "#b45309");
+
+    syncNow();
+
+  };
+
+  async function syncNow() {
+
+    if (!ready || !cloudUser || busy) return;
+
+    if (!navigator.onLine) {
+      show("● Offline", "#dc2626");
+      return;
+    }
+
+    busy = true;
+
+    try {
+
+      for (const id of Object.keys(state.pending)) {
+
+        const change = clone(state.pending[id]);
+
+        const ref = api.doc(cloudRef, id);
+
+        await api.runTransaction(
+          cloudRef.firestore,
+          async transaction => {
+
+            const snap =
+              await transaction.get(ref);
+
+            const remote = snap.exists()
+              ? snap.data()
+              : null;
+
+            if (equal(remote, change.next)) {
+              return;
+            }
+
+            if (!equal(remote, change.base)) {
+              throw new Error(
+                "SYNC_CONFLICT: " + id
+              );
+            }
+
+            transaction.set(ref, change.next);
+
+          }
+        );
+
+        state.remote[id] = change.next;
+
+        if (equal(state.pending[id], change)) {
+          delete state.pending[id];
+        } else if (state.pending[id]) {
+          state.pending[id].base = change.next;
+        }
+
+        persist();
+
+      }
+
+      const snapshot =
+        await api.getDocsFromServer(cloudRef);
+
+      const remote = {};
+
+      snapshot.forEach(item => {
+        remote[item.id] = item.data();
+      });
+
+      state.remote = remote;
+
+      /*
+        Do not replace an open entry form.
+        Apply downloaded changes on Home.
+      */
+
+      if (
+        !$("account-form") &&
+        !$("sale-form") &&
+        !$("cash-form") &&
+        !$("settings-form")
+      ) {
+
+        renderLocal();
+        state.local = records(db);
+
+      }
+
+      persist();
+
+      if (Object.keys(state.pending).length) {
+        show("● Pending", "#b45309");
+      } else {
+        show("● Synced", "#15803d");
+      }
+
+    } catch (error) {
+
+      console.error(error);
+
+      if (
+        String(error.message)
+          .includes("SYNC_CONFLICT")
+      ) {
+
+        show("● Sync Conflict", "#dc2626");
+
+      } else {
+
+        show("● Pending / Offline", "#b45309");
+
+      }
+
+    } finally {
+
+      busy = false;
+
+    }
+
+  }
+
+  status.onclick = syncNow;
+
+  try {
+
+    const {getApp} =
+      await import(BASE + "firebase-app.js");
+
+    const {
+      getAuth,
+      onAuthStateChanged
+    } = await import(BASE + "firebase-auth.js");
+
+    api = await import(
+      BASE + "firebase-firestore.js"
+    );
+
+    const app = getApp();
+    const auth = getAuth(app);
+    const firestore = api.getFirestore(app);
+
+    onAuthStateChanged(auth, async user => {
+
+      cloudUser = user;
+
+      if (!user) {
+
+        ready = false;
+        show("● Login Required", "#64748b");
+        return;
+
+      }
+
+      cloudRef = api.collection(
+        firestore,
+        "mkb_records_v1"
+      );
+
+      try {
+
+        if (!state) {
+
+          show("● First Setup", "#b45309");
+
+          const snapshot =
+            await api.getDocsFromServer(cloudRef);
+
+          if (!confirm(
+            "Start fresh cloud accounting? " +
+            "Old sample entries will be replaced. " +
+            "Make sure backup is saved."
+          )) {
+
+            show("● Setup Pending", "#b45309");
+            return;
+
+          }
+
+          localStorage.setItem(
+            "MKB_BEFORE_CLOUD_BACKUP",
+            JSON.stringify(db)
+          );
+
+          const remote = {};
+
+          snapshot.forEach(item => {
+            remote[item.id] = item.data();
+          });
+
+          if (!snapshot.size) {
+
+            const defaults =
+              records(initialData());
+
+            const batch =
+              api.writeBatch(firestore);
+
+            for (const [id, record] of
+                 Object.entries(defaults)) {
+
+              const value = {record};
+
+              batch.set(
+                api.doc(cloudRef, id),
+                value
+              );
+
+              remote[id] = value;
+
+            }
+
+            await batch.commit();
+
+          }
+
+          state = {
+            remote,
+            pending: {},
+            local: {}
+          };
+
+          renderLocal();
+
+          state.local = records(db);
+
+          persist();
+
+          openPage("home");
+
+        }
+
+        ready = true;
+
+        await syncNow();
+
+      } catch (error) {
+
+        console.error(error);
+
+        show("● Setup Error", "#dc2626");
+
+      }
+
+    });
+
+    window.addEventListener(
+      "online", syncNow
+    );
+
+    window.addEventListener(
+      "offline", () => {
+        show("● Offline", "#dc2626");
+      }
+    );
+
+    setInterval(() => {
+
+      if (document.visibilityState === "visible") {
+        syncNow();
+      }
+
+    }, 30000);
+
+    const originalOpenPage = openPage;
+
+    openPage = function (page) {
+
+      originalOpenPage(page);
+
+      if (page === "home") {
+        syncNow();
+      }
+
+    };
+
+  } catch (error) {
+
+    console.error(error);
+
+    show("● Cloud Unavailable", "#dc2626");
+
+  }
+
+})();
